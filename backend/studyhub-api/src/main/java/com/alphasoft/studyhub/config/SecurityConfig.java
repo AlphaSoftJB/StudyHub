@@ -90,7 +90,10 @@ public class SecurityConfig {
                     // Note: Spring Security matches against the servlet path (after the
                     // context-path /api is stripped), so these paths must NOT include /api.
                     "/v1/auth/login",
-                    "/v1/auth/register"
+                    "/v1/auth/register",
+                    // CSRF bootstrap: GET only, read-only, no state change.
+                    // Exempt so it can be called before the cookie exists.
+                    "/v1/csrf"
                 )
             )
 
@@ -114,6 +117,8 @@ public class SecurityConfig {
                 // does not trigger a 401 before the controller reads the cookie.
                 // CSRF protection (double-submit cookie) is still enforced on these paths.
                 .requestMatchers(HttpMethod.POST, "/v1/auth/refresh", "/v1/auth/logout").permitAll()
+                // CSRF bootstrap — public GET, forces XSRF-TOKEN cookie generation
+                .requestMatchers(HttpMethod.GET, "/v1/csrf").permitAll()
                 // Admin only
                 .requestMatchers("/v1/admin/**").hasRole("ADMIN")
                 // Everything else requires authentication
